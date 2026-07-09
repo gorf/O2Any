@@ -24,7 +24,8 @@ export function areObjectsEqual(obj1: unknown, obj2: unknown): boolean {
     return true;
 }
 
-const resolveVaultImageFile = (app: App, rawPath: string): TFile | null => {
+/** Resolve a frontmatter/Markdown image path to a vault TFile (relative to active note). */
+export const resolveVaultImageFile = (app: App, rawPath: string): TFile | null => {
 	const vault = app.vault;
 	const activeFile = app.workspace.getActiveFile();
 	const vaultConfig = (vault as { config?: { attachmentFolderPath?: string } })

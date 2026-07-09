@@ -15,7 +15,7 @@ import {
 import { LocalDraftItem, LocalDraftManager } from "src/assets/draft-manager";
 import One2MpPlugin from "src/main";
 import { UrlUtils } from "src/utils/urls";
-import { fetchImageBlob } from "src/utils/utils";
+import { fetchImageBlob, resolveVaultImageFile } from "src/utils/utils";
 import { WechatClient } from "src/wechat-api/wechat-client";
 import { MaterialMeidaItem } from "src/wechat-api/wechat-types";
 import { $t } from "src/lang/i18n";
@@ -298,6 +298,10 @@ export class MPArticleHeader {
 	private getVaultPathCandidates(vaultPath: string): string[] {
 		const trimmed = vaultPath.replace(/^\/+/, "");
 		const candidates = [trimmed];
+		const file = this.getActiveMarkdownFile();
+		if (file?.parent?.path && !trimmed.startsWith(`${file.parent.path}/`)) {
+			candidates.push(`${file.parent.path}/${trimmed}`);
+		}
 		const root = this.getActiveRootFolder();
 		if (root && !trimmed.startsWith(`${root}/`)) {
 			candidates.push(`${root}/${trimmed}`);
@@ -330,8 +334,8 @@ export class MPArticleHeader {
 				}
 			}
 		}
-		const vaultFile = this.plugin.app.vault.getAbstractFileByPath(trimmed);
-		if (vaultFile instanceof TFile) {
+		const vaultFile = resolveVaultImageFile(this.plugin.app, trimmed);
+		if (vaultFile) {
 			return this.plugin.app.vault.getResourcePath(vaultFile);
 		}
 		return trimmed;
@@ -360,8 +364,7 @@ export class MPArticleHeader {
 				return file instanceof TFile ? file : null;
 			}
 		}
-		const vaultFile = this.plugin.app.vault.getAbstractFileByPath(trimmed);
-		return vaultFile instanceof TFile ? vaultFile : null;
+		return resolveVaultImageFile(this.plugin.app, trimmed);
 	}
 
 	private async saveCoverToFrontmatter(url: string | null) {
