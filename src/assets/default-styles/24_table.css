@@ -33,11 +33,14 @@
 }
 
 .one2mp .table-container {
-	display: flex;
+	display: block;
 	width: 100%;
-	overflow-x: var(--table-container-overflow);
+	max-width: 100%;
+	overflow-x: var(--table-container-overflow, auto);
 	padding: 1px;
-	box-shadow: 0 4px 8px var(--one2mp-shadow, (0, 0, 0, 0.1));
+	margin: 1em 0;
+	box-sizing: border-box;
+	box-shadow: 0 4px 8px var(--one2mp-shadow, rgba(0, 0, 0, 0.1));
 }
 
 .one2mp table {

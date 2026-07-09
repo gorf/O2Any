@@ -32,6 +32,7 @@ import { Summary } from "./marked-extensions/summary";
 import { Image } from "./marked-extensions/image";
 import { stripTemplateMarkerLines } from "src/utils/template-markers";
 import { parseFrontmatter } from "src/utils/frontmatter";
+import { normalizeGfmTables } from "src/utils/markdown-normalize";
 // import { ListItem } from './marked-extensions/list-item'
 
 const markedOptiones = {
@@ -185,7 +186,8 @@ export class WechatRender {
 	async parse(md: string) {
 		const { content } = parseFrontmatter(md);
 		const cleaned = stripTemplateMarkerLines(content);
-		const normalized = normalizeHrAfterImage(cleaned);
+		const withHr = normalizeHrAfterImage(cleaned);
+		const normalized = normalizeGfmTables(withHr);
 		// 先让扩展完成预处理（如缓存、索引）
 		for (const extension of this.extensions) {
 			await extension.prepare();

@@ -60,10 +60,6 @@
 }
 
 
-.callout-icon {
-    height: 1em;
-}
-
 .one2mp-callout[data-callout="summary"] {
     background-color: rgba(0, 191, 188, 0.04);
 }
@@ -141,10 +137,11 @@
 .callout-title {
     padding: 0;
     display: flex;
-    gap: 4px;
+    gap: var(--callout-icon-margin, 0.25em);
     font-size: inherit;
     line-height: 1.3;
-    align-items: flex-start;
+    /* 图标与标题垂直居中，避免 24px SVG 顶对齐导致错位 */
+    align-items: center;
     color: rgb(8, 109, 221);
 }
 
@@ -249,15 +246,27 @@
 
 .callout-icon {
     flex: 0 0 auto;
-    display: flex;
+    display: inline-flex;
     align-items: center;
+    justify-content: center;
+    width: var(--callout-icon-size, 1.25em);
+    height: var(--callout-icon-size, 1.25em);
+    color: inherit;
+    line-height: 1;
 }
 
-
+/* SVG 固定 24px 时会比标题大一圈，统一缩放到图标尺寸 */
+.callout-icon svg.svg-icon,
+.callout-icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
 
 .callout-title-inner {
-    font-weight: 600; 
-    color: inherit; 
+    font-weight: 600;
+    color: inherit;
+    line-height: 1.3;
 }
 
 .callout-fold {

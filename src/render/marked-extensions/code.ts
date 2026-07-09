@@ -244,7 +244,7 @@ export class CodeRenderer extends One2MpMarkedExtension {
 		const trimmed = code.replace(/\n$/, "");
 		const profile = this.getHighlightProfile(lang || "");
 		const lines = trimmed.split(/\r?\n/);
-		let body = '';
+		let body = "";
 		const state = { inBlockComment: false, inString: false, stringChar: "" };
 		for (const line of lines) {
 			let text = line;
@@ -257,19 +257,19 @@ export class CodeRenderer extends One2MpMarkedExtension {
 			} else {
 				text = this.preserveSpaces(this.escapeHtml(line));
 			}
-			if (text.length === 0) text = '<br>';
-			body += '<code>' + text + '</code>';
+			// 空行保留占位，避免被折叠
+			if (text.length === 0) text = "&nbsp;";
+			// 每行用 span 而不是独立 code，避免每行各自出现横向滚动条
+			body += `<span class="o2any-code-line">${text}</span>\n`;
 		}
 
-		let codeSection = '<section class="code-section code-snippet__fix">';
-		let html = '';
-		if (lang) {
-			html = codeSection + `<pre style="max-width:1000% !important;" class="hljs o2any-codeblock language-${lang}">${body}</pre></section>`;
-		} else {
-			html = codeSection + `<pre class="hljs o2any-codeblock">${body}</pre></section>`;
-		}
-		return html;
-
+		const langClass = lang ? ` language-${lang}` : "";
+		// 单一 code 包裹整块，配合 CSS 实现整块横向滚动 + 深色背景
+		return (
+			`<section class="code-section code-snippet__fix">` +
+			`<pre class="hljs o2any-codeblock${langClass}"><code class="o2any-code-body">${body}</code></pre>` +
+			`</section>`
+		);
 	}
 
 	static getMathType(lang: string | null) {

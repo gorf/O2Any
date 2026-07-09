@@ -16,6 +16,7 @@ import { One2MpMarkedExtension } from "./extension";
 import { $t } from "src/lang/i18n";
 import { parseFrontmatter } from "src/utils/frontmatter";
 import { serializeNode } from "../../utils/dom";
+import { resolveVaultImageFile } from "src/utils/utils";
 
 declare module "obsidian" {
 	interface Vault {
@@ -177,18 +178,21 @@ export class Embed extends One2MpMarkedExtension {
 		if (path.startsWith("http")) {
 			return path;
 		}
+		// 优先走统一的 vault 图片解析（相对笔记目录 / 附件目录）
+		const resolved = resolveVaultImageFile(this.plugin.app, path);
+		if (resolved) {
+			return this.plugin.app.vault.getResourcePath(resolved);
+		}
 		const file = this.searchFile(path);
 
 		if (file == null) {
 			console.error("File not found" + path);
 			return "";
 		}
-			if (file instanceof TFile) {
-				const resPath = this.plugin.app.vault.getResourcePath(file);
-				return resPath;
-			} else {
-				return "";
-			}
+		if (file instanceof TFile) {
+			return this.plugin.app.vault.getResourcePath(file);
+		}
+		return "";
 	}
 
 	isImage(file: string) {
